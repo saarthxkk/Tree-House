@@ -722,6 +722,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // Track scroll position on ending screen to pan the background treehouse
   const endingScreen = document.getElementById('screen-ending');
   const scene = document.getElementById('scene');
+  let lanternsInterval = null;
 
   if (endingScreen && scene) {
     endingScreen.addEventListener('scroll', () => {
@@ -729,15 +730,68 @@ document.addEventListener('DOMContentLoaded', () => {
       const height = endingScreen.clientHeight;
       const progress = Math.min(scrollTop / height, 1);
       
-      // Pan the treehouse downward to expose more stargazing sky
-      scene.style.transform = `translateY(${progress * 160}px)`;
+      // Pan the treehouse downward completely to expose only the starry sky
+      scene.style.transform = `translateY(${progress * 550}px)`;
       scene.style.transition = 'transform 0.1s ease-out';
     });
+  }
+
+  // Tangled style Sky Lanterns generator
+  function spawnSkyLantern() {
+    const gameContainer = document.getElementById('game');
+    if (!gameContainer || !screens.ending.classList.contains('active')) return;
+
+    const lantern = document.createElement('div');
+    lantern.classList.add('sky-lantern');
+
+    const sizeW = 12 + Math.random() * 8; // Width between 12px and 20px
+    const sizeH = sizeW * 1.35;           // Height maintains proportion
+    const startX = Math.random() * 100;   // Across full width
+    const duration = 15 + Math.random() * 12; // slow drift
+    const swayX = -80 + Math.random() * 160;   // drift left/right
+    const rotation = -15 + Math.random() * 30; // slight sway rotation
+
+    lantern.style.width = `${sizeW}px`;
+    lantern.style.height = `${sizeH}px`;
+    lantern.style.left = `${startX}%`;
+    lantern.style.setProperty('--sway-x', `${swayX}px`);
+    lantern.style.setProperty('--rot', `${rotation}deg`);
+    lantern.style.animation = `floatLantern ${duration}s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards`;
+
+    gameContainer.appendChild(lantern);
+
+    // remove once finished
+    setTimeout(() => {
+      lantern.remove();
+    }, duration * 1000 + 1000);
+  }
+
+  function startSkyLanterns() {
+    stopSkyLanterns();
+    // Spawn initial set
+    for (let i = 0; i < 15; i++) {
+      setTimeout(() => {
+        if (screens.ending.classList.contains('active')) spawnSkyLantern();
+      }, Math.random() * 5000);
+    }
+    // Continuous spawning loop
+    lanternsInterval = setInterval(spawnSkyLantern, 1200);
+  }
+
+  function stopSkyLanterns() {
+    if (lanternsInterval) {
+      clearInterval(lanternsInterval);
+      lanternsInterval = null;
+    }
+    // Clean up all existing lanterns from DOM
+    const activeLanterns = document.querySelectorAll('.sky-lantern');
+    activeLanterns.forEach(l => l.remove());
   }
 
   function endGame() {
     showScreen('ending');
     playMusic();
+    startSkyLanterns();
 
     // Reset scroll of ending screen to top page
     if (endingScreen) endingScreen.scrollTop = 0;
@@ -819,6 +873,9 @@ document.addEventListener('DOMContentLoaded', () => {
         bgMusic.currentTime = 0;
         musicPlaying = false;
       }
+
+      // Stop sky lanterns spawning and clear active DOM instances
+      stopSkyLanterns();
 
       // Reset scroll position and scene translations
       if (endingScreen) endingScreen.scrollTop = 0;

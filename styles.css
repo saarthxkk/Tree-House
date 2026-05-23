@@ -268,6 +268,50 @@ body{font-family:var(--ff-body);color:var(--text);background:var(--paper);overfl
   50% { transform: translateY(6px); }
 }
 
+/* === SKY LANTERNS === */
+.sky-lantern {
+  position: absolute;
+  width: 16px;
+  height: 22px;
+  background: linear-gradient(to top, rgba(255, 120, 40, 0.9) 0%, rgba(255, 200, 70, 0.95) 75%, rgba(255, 235, 150, 0.98) 100%);
+  border-radius: 4px 4px 2px 2px;
+  box-shadow: 0 0 12px rgba(255, 170, 40, 0.85), 0 0 25px rgba(255, 100, 30, 0.5), inset 0 -2px 5px rgba(0, 0, 0, 0.15);
+  pointer-events: none;
+  z-index: 1; /* In front of sky/stars, but behind cards and foreground */
+  opacity: 0;
+  transition: opacity 1s ease;
+  filter: url(#watercolor); /* gives painted texture wobble */
+}
+/* Glowing core/wick inside the lantern */
+.sky-lantern::after {
+  content: '';
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 8px;
+  height: 5px;
+  background: #ffffff;
+  border-radius: 50%;
+  box-shadow: 0 0 6px #ffffff, 0 0 12px rgba(255, 220, 100, 1);
+}
+@keyframes floatLantern {
+  0% {
+    transform: translateY(105vh) translateX(0) scale(0.6) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.85;
+  }
+  90% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translateY(-15vh) translateX(var(--sway-x)) scale(1.15) rotate(var(--rot));
+    opacity: 0;
+  }
+}
+
 /* === SPARKLE PARTICLES === */
 .sparkle{position:absolute;width:6px;height:6px;border-radius:50%;pointer-events:none;z-index:50}
 @keyframes sparkleAnim{0%{transform:scale(0) translate(0,0);opacity:1}100%{transform:scale(1) translate(var(--tx),var(--ty));opacity:0}}
