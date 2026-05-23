@@ -23,6 +23,10 @@
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
 body{font-family:var(--ff-body);color:var(--text);background:var(--paper);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+body.night-mode {
+  background: #1a1430 !important;
+  transition: background 1.5s var(--ease);
+}
 ::-webkit-scrollbar{width:0;height:0}
 ::selection{background:var(--mint);color:var(--text)}
 

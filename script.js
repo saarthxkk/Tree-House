@@ -730,8 +730,8 @@ document.addEventListener('DOMContentLoaded', () => {
       const height = endingScreen.clientHeight;
       const progress = Math.min(scrollTop / height, 1);
       
-      // Pan the treehouse downward completely to expose only the starry sky
-      scene.style.transform = `translateY(${progress * 550}px)`;
+      // Pan the treehouse downward completely to expose only the starry sky (no canopy top)
+      scene.style.transform = `translateY(${progress * 620}px)`;
       scene.style.transition = 'transform 0.1s ease-out';
     });
   }
@@ -792,6 +792,9 @@ document.addEventListener('DOMContentLoaded', () => {
     showScreen('ending');
     playMusic();
     startSkyLanterns();
+
+    // Toggle body night mode to seamlessly expose dark purple sky when panned
+    document.body.classList.add('night-mode');
 
     // Reset scroll of ending screen to top page
     if (endingScreen) endingScreen.scrollTop = 0;
@@ -876,6 +879,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
       // Stop sky lanterns spawning and clear active DOM instances
       stopSkyLanterns();
+
+      // Remove body night mode
+      document.body.classList.remove('night-mode');
 
       // Reset scroll position and scene translations
       if (endingScreen) endingScreen.scrollTop = 0;
