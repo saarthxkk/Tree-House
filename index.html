@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Build a Tree House — An Interactive Cozy Adventure</title>
+  <meta name="description" content="A watercolor game experience — build a treehouse from scratch, choose your tree, gather materials, and solve cozy logic puzzles." />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌳</text></svg>" />
+</head>
+<body>
+
+  <!-- ===== Loader ===== -->
+  <div class="loader" id="loader">
+    <div class="loader-icon">🔨</div>
+    <span class="loader-text">Gathering cozy supplies...</span>
+  </div>
+
+  <!-- ===== Main Game Layout ===== -->
+  <div id="game">
+
+    <!-- Sticky SVG Scene -->
+    <div id="scene">
+      <svg id="sceneSvg" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+
+        <!-- ---- Filters ---- -->
+        <defs>
+          <filter id="watercolor" x="-5%" y="-5%" width="110%" height="110%">
+            <feTurbulence type="turbulence" baseFrequency="0.03" numOctaves="4" seed="2" result="turb"/>
+            <feDisplacementMap in="SourceGraphic" in2="turb" scale="3" xChannelSelector="R" yChannelSelector="G"/>
+          </filter>
+          <filter id="softShadow">
+            <feDropShadow dx="2" dy="4" stdDeviation="4" flood-color="rgba(0,0,0,0.08)"/>
+          </filter>
+          <filter id="glow">
+            <feGaussianBlur stdDeviation="6" result="blur"/>
+            <feMerge>
+              <feMergeNode in="blur"/>
+              <feMergeNode in="SourceGraphic"/>
+            </feMerge>
+          </filter>
+          <!-- Gradient for sky -->
+          <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#e6dff0"/>
+            <stop offset="60%" stop-color="#f0e0d4"/>
+            <stop offset="100%" stop-color="#f7e8d4"/>
+          </linearGradient>
+          <!-- Night sky gradient -->
+          <linearGradient id="nightSkyGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#1a1430"/>
+            <stop offset="50%" stop-color="#2a1e48"/>
+            <stop offset="100%" stop-color="#3a2858"/>
+          </linearGradient>
+          <!-- Ground gradient -->
+          <linearGradient id="groundGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#c5d4a4"/>
+            <stop offset="100%" stop-color="#b4c896"/>
+          </linearGradient>
+          <!-- Lantern glow radial -->
+          <radialGradient id="lanternGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="rgba(248,210,100,0.5)"/>
+            <stop offset="100%" stop-color="rgba(248,210,100,0)"/>
+          </radialGradient>
+        </defs>
+
+        <!-- ======= LAYER 0: Sky ======= -->
+        <rect id="skyRect" width="1000" height="700" fill="url(#skyGrad)"/>
+
+        <!-- Night overlay -->
+        <rect id="night-overlay" width="1000" height="700" fill="url(#nightSkyGrad)"/>
+
+        <!-- Sun -->
+        <g id="sun-group">
+          <circle class="sun-glow" cx="780" cy="120" r="45" fill="rgba(247,215,148,0.25)"/>
+          <circle cx="780" cy="120" r="28" fill="#f7d794" opacity="0.85" filter="url(#watercolor)"/>
+        </g>
+
+        <!-- Clouds -->
+        <g id="clouds-group" opacity="0.6">
+          <g class="cloud" transform="translate(0,0)">
+            <ellipse cx="200" cy="100" rx="60" ry="22" fill="white" opacity="0.5" filter="url(#watercolor)"/>
+            <ellipse cx="230" cy="90" rx="40" ry="18" fill="white" opacity="0.4"/>
+          </g>
+          <g class="cloud" transform="translate(300,30)">
+            <ellipse cx="200" cy="80" rx="50" ry="18" fill="white" opacity="0.4" filter="url(#watercolor)"/>
+            <ellipse cx="220" cy="72" rx="35" ry="14" fill="white" opacity="0.35"/>
+          </g>
+          <g class="cloud" transform="translate(600,10)">
+            <ellipse cx="100" cy="110" rx="45" ry="16" fill="white" opacity="0.45" filter="url(#watercolor)"/>
+          </g>
+        </g>
+
+        <!-- ======= Stars (night mode) ======= -->
+        <g id="stars-group" class="build-group">
+          <circle class="star" cx="80" cy="60" r="1.5" fill="#f7e8c0"/>
+          <circle class="star" cx="150" cy="90" r="1" fill="#f7e8c0"/>
+          <circle class="star" cx="230" cy="40" r="1.8" fill="#fff8e0"/>
+          <circle class="star" cx="310" cy="100" r="1" fill="#f7e8c0"/>
+          <circle class="star" cx="400" cy="55" r="1.5" fill="#fff8e0"/>
+          <circle class="star" cx="480" cy="30" r="1.2" fill="#f7e8c0"/>
+          <circle class="star" cx="550" cy="80" r="2" fill="#fff8e0"/>
+          <circle class="star" cx="620" cy="45" r="1" fill="#f7e8c0"/>
+          <circle class="star" cx="700" cy="70" r="1.5" fill="#fff8e0"/>
+          <circle class="star" cx="820" cy="55" r="1.2" fill="#f7e8c0"/>
+          <circle class="star" cx="900" cy="90" r="1.8" fill="#fff8e0"/>
+          <circle class="star" cx="120" cy="140" r="1" fill="#f7e8c0"/>
+          <circle class="star" cx="280" cy="150" r="1.5" fill="#fff8e0"/>
+          <circle class="star" cx="450" cy="120" r="1.2" fill="#f7e8c0"/>
+          <circle class="star" cx="600" cy="140" r="1" fill="#f7e8c0"/>
+          <circle class="star" cx="750" cy="130" r="1.8" fill="#fff8e0"/>
+          <circle class="star" cx="860" cy="160" r="1" fill="#f7e8c0"/>
+          <circle class="star" cx="950" cy="50" r="1.5" fill="#f7e8c0"/>
+          <circle class="star" cx="50" cy="170" r="1.2" fill="#fff8e0"/>
+          <circle class="star" cx="350" cy="180" r="1" fill="#f7e8c0"/>
+          <circle class="star" cx="530" cy="170" r="1.5" fill="#fff8e0"/>
+          <circle class="star" cx="680" cy="165" r="1" fill="#f7e8c0"/>
+          <circle class="star" cx="180" cy="200" r="1.5" fill="#fff8e0"/>
+          <circle class="star" cx="420" cy="200" r="1" fill="#f7e8c0"/>
+          <circle class="star" cx="770" cy="195" r="1.3" fill="#fff8e0"/>
+        </g>
+
+        <!-- ======= LAYER 1: Distant Hills ======= -->
+        <path d="M0 520 Q150 460 300 490 Q450 420 600 470 Q750 430 900 460 Q950 450 1000 480 L1000 700 L0 700Z" fill="#d4dfb8" opacity="0.5" filter="url(#watercolor)"/>
+
+        <!-- ======= LAYER 2: Middle Hills ======= -->
+        <path d="M0 560 Q200 500 350 530 Q500 490 650 520 Q800 500 1000 540 L1000 700 L0 700Z" fill="#c5d4a4" opacity="0.7" filter="url(#watercolor)"/>
+
+        <!-- ======= LAYER 3: Tree (trunk + canopy) ======= -->
+        <!-- Starts active since tree is selected at the start -->
+        <g id="tree-group" class="build-group built tree-oak" filter="url(#softShadow)">
+          <!-- Trunk -->
+          <path d="M475 640 Q470 580 468 520 Q465 460 470 400 Q472 360 478 330 Q482 310 490 300
+                   Q498 310 502 330 Q508 360 510 400 Q515 460 512 520 Q510 580 505 640Z"
+                fill="#b09878" filter="url(#watercolor)"/>
+          <!-- Trunk bark lines -->
+          <path d="M480 640 Q478 580 480 520 Q482 460 484 400" stroke="rgba(100,70,40,0.12)" stroke-width="1.5" fill="none"/>
+          <path d="M495 640 Q497 570 496 500 Q494 440 496 380" stroke="rgba(100,70,40,0.1)" stroke-width="1" fill="none"/>
+          <!-- Branch left -->
+          <path d="M475 390 Q440 370 410 365 Q395 362 385 358" stroke="#b09878" stroke-width="8" fill="none" stroke-linecap="round" filter="url(#watercolor)"/>
+          <!-- Branch right -->
+          <path d="M505 380 Q540 355 570 350 Q585 348 595 345" stroke="#b09878" stroke-width="7" fill="none" stroke-linecap="round" filter="url(#watercolor)"/>
+          <!-- Small branch up-left -->
+          <path d="M478 340 Q460 310 445 295" stroke="#b09878" stroke-width="5" fill="none" stroke-linecap="round"/>
+          <!-- Small branch up-right -->
+          <path d="M500 330 Q520 300 535 285" stroke="#b09878" stroke-width="4" fill="none" stroke-linecap="round"/>
+
+          <!-- Canopy — layered watercolor circles with dynamic classes -->
+          <g filter="url(#watercolor)">
+            <!-- Back layer -->
+            <ellipse class="leaf-sway canopy-fill canopy-fill-1" cx="420" cy="310" rx="60" ry="45" fill="#78a868" opacity="0.5"/>
+            <ellipse class="canopy-fill canopy-fill-1" cx="560" cy="300" rx="55" ry="40" fill="#78a868" opacity="0.45"/>
+            <!-- Mid layer -->
+            <ellipse class="leaf-sway canopy-fill canopy-fill-2" cx="450" cy="280" rx="70" ry="55" fill="#8aba78" opacity="0.6"/>
+            <ellipse class="canopy-fill canopy-fill-2" cx="530" cy="275" rx="65" ry="50" fill="#8aba78" opacity="0.55"/>
+            <ellipse class="canopy-fill canopy-fill-3" cx="490" cy="260" rx="80" ry="60" fill="#a0cc8c" opacity="0.5"/>
+            <!-- Top layer -->
+            <ellipse class="leaf-sway canopy-fill canopy-fill-3" cx="470" cy="250" rx="60" ry="45" fill="#a0cc8c" opacity="0.6"/>
+            <ellipse class="canopy-fill canopy-fill-3" cx="510" cy="255" rx="55" ry="42" fill="#a0cc8c" opacity="0.55"/>
+            <!-- Highlights -->
+            <ellipse class="canopy-fill canopy-fill-hi" cx="460" cy="240" rx="35" ry="25" fill="#c0dca8" opacity="0.35"/>
+            <ellipse class="canopy-fill canopy-fill-hi" cx="520" cy="245" rx="30" ry="22" fill="#c0dca8" opacity="0.3"/>
+          </g>
+
+          <!-- Roots -->
+          <path d="M470 640 Q460 650 445 655" stroke="#b09878" stroke-width="5" fill="none" stroke-linecap="round" filter="url(#watercolor)"/>
+          <path d="M510 640 Q520 650 535 658" stroke="#b09878" stroke-width="4" fill="none" stroke-linecap="round" filter="url(#watercolor)"/>
+          <path d="M485 642 Q485 655 480 665" stroke="#b09878" stroke-width="3" fill="none" stroke-linecap="round"/>
+        </g>
+
+        <!-- ======= LAYER 4: Platform ======= -->
+        <g id="platform-group" class="build-group" filter="url(#softShadow)">
+          <!-- Support beams (angled) -->
+          <line x1="470" y1="420" x2="420" y2="395" stroke="#c4a880" stroke-width="5" stroke-linecap="round"/>
+          <line x1="510" y1="420" x2="560" y2="395" stroke="#c4a880" stroke-width="5" stroke-linecap="round"/>
+          <!-- Support vertical posts -->
+          <rect x="418" y="390" width="5" height="30" rx="2" fill="#c4a880"/>
+          <rect x="557" y="388" width="5" height="32" rx="2" fill="#c4a880"/>
+          <!-- Platform planks -->
+          <rect x="410" y="385" width="160" height="8" rx="3" fill="#d8bf9c" filter="url(#watercolor)"/>
+          <line x1="415" y1="388" x2="565" y2="388" stroke="rgba(180,150,110,0.2)" stroke-width="0.5"/>
+          <!-- Plank lines -->
+          <line x1="440" y1="385" x2="440" y2="393" stroke="rgba(160,130,90,0.15)" stroke-width="1"/>
+          <line x1="470" y1="385" x2="470" y2="393" stroke="rgba(160,130,90,0.15)" stroke-width="1"/>
+          <line x1="500" y1="385" x2="500" y2="393" stroke="rgba(160,130,90,0.15)" stroke-width="1"/>
+          <line x1="530" y1="385" x2="530" y2="393" stroke="rgba(160,130,90,0.15)" stroke-width="1"/>
+        </g>
+
+        <!-- ======= LAYER 5: Walls ======= -->
+        <g id="walls-group" class="build-group" filter="url(#softShadow)">
+          <!-- Back wall -->
+          <rect x="418" y="310" width="144" height="75" rx="3" fill="#f0e4d0" filter="url(#watercolor)"/>
+          <!-- Wall shadow -->
+          <rect x="418" y="310" width="144" height="75" rx="3" fill="rgba(0,0,0,0.03)"/>
+          <!-- Wall plank lines (horizontal) -->
+          <line x1="420" y1="328" x2="560" y2="328" stroke="rgba(180,160,130,0.12)" stroke-width="0.8"/>
+          <line x1="420" y1="346" x2="560" y2="346" stroke="rgba(180,160,130,0.12)" stroke-width="0.8"/>
+          <line x1="420" y1="364" x2="560" y2="364" stroke="rgba(180,160,130,0.12)" stroke-width="0.8"/>
+          <!-- Side walls (perspective hints) -->
+          <path d="M418 310 L418 385" stroke="#e0d0b8" stroke-width="2"/>
+          <path d="M562 310 L562 385" stroke="#e0d0b8" stroke-width="2"/>
+        </g>
+
+        <!-- ======= LAYER 6: Roof ======= -->
+        <g id="roof-group" class="build-group" filter="url(#softShadow)">
+          <!-- Roof triangle -->
+          <polygon points="490,270 400,315 580,315" fill="#d49888" filter="url(#watercolor)"/>
+          <!-- Roof highlight -->
+          <polygon points="490,275 410,313 490,298" fill="#e0b0a0" opacity="0.4"/>
+          <!-- Roof overhang edge -->
+          <line x1="398" y1="316" x2="582" y2="316" stroke="#c08878" stroke-width="2.5" stroke-linecap="round"/>
+          <!-- Ridge line -->
+          <line x1="490" y1="270" x2="490" y2="280" stroke="#c08878" stroke-width="1.5"/>
+        </g>
+
+        <!-- ======= LAYER 7: Details (window, door, ladder) ======= -->
+        <g id="details-group" class="build-group">
+          <!-- Window -->
+          <g filter="url(#softShadow)">
+            <circle cx="520" cy="345" r="14" fill="#b8d8e8"/>
+            <circle cx="520" cy="345" r="14" fill="none" stroke="#a08868" stroke-width="2"/>
+            <line x1="520" y1="331" x2="520" y2="359" stroke="#a08868" stroke-width="1.5"/>
+            <line x1="506" y1="345" x2="534" y2="345" stroke="#a08868" stroke-width="1.5"/>
+            <!-- Window shine -->
+            <path d="M512 337 Q516 335 518 339" fill="rgba(255,255,255,0.4)" stroke="none"/>
+          </g>
+          <!-- Door -->
+          <g filter="url(#softShadow)">
+            <rect x="448" y="345" width="24" height="40" rx="12" ry="4" fill="#c0a078"/>
+            <rect x="448" y="345" width="24" height="40" rx="12" ry="4" fill="none" stroke="#a08860" stroke-width="1.5"/>
+            <!-- Door knob -->
+            <circle cx="466" cy="367" r="2" fill="#a08860"/>
+            <!-- Door line -->
+            <line x1="460" y1="347" x2="460" y2="385" stroke="rgba(140,110,70,0.12)" stroke-width="0.8"/>
+          </g>
+          <!-- Ladder -->
+          <g>
+            <!-- Rails -->
+            <line x1="405" y1="395" x2="390" y2="580" stroke="#b09070" stroke-width="3" stroke-linecap="round"/>
+            <line x1="420" y1="395" x2="405" y2="580" stroke="#b09070" stroke-width="3" stroke-linecap="round"/>
+            <!-- Rungs -->
+            <line x1="404" y1="420" x2="419" y2="420" stroke="#b09070" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="402" y1="450" x2="417" y2="450" stroke="#b09070" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="400" y1="480" x2="415" y2="480" stroke="#b09070" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="398" y1="510" x2="413" y2="510" stroke="#b09070" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="396" y1="540" x2="411" y2="540" stroke="#b09070" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="394" y1="570" x2="409" y2="570" stroke="#b09070" stroke-width="2.5" stroke-linecap="round"/>
+          </g>
+        </g>
+
+        <!-- ======= LAYER 8: Decorations ======= -->
+        <g id="decor-group" class="build-group">
+          <!-- Bunting string -->
+          <path d="M422 310 Q440 305 460 310 Q480 305 500 310 Q520 305 540 310 Q555 305 562 310" stroke="rgba(180,160,140,0.3)" stroke-width="1" fill="none"/>
+          <!-- Bunting triangles -->
+          <polygon points="435,308 445,308 440,320" fill="#f0b8c8" opacity="0.8"/>
+          <polygon points="460,306 470,306 465,318" fill="#b8d8c8" opacity="0.8"/>
+          <polygon points="485,308 495,308 490,320" fill="#c8b8e0" opacity="0.8"/>
+          <polygon points="510,306 520,306 515,318" fill="#f0d8a8" opacity="0.8"/>
+          <polygon points="535,308 545,308 540,320" fill="#f0b8c8" opacity="0.8"/>
+
+          <!-- Flower box on window -->
+          <rect x="508" y="358" width="24" height="7" rx="2" fill="#c4a880"/>
+          <circle cx="514" cy="356" r="3" fill="#e8a0b0" opacity="0.8"/>
+          <circle cx="520" cy="354" r="3.5" fill="#c0a8d8" opacity="0.8"/>
+          <circle cx="526" cy="356" r="3" fill="#f0c898" opacity="0.8"/>
+          <!-- Tiny leaves under flowers -->
+          <ellipse cx="514" cy="357" rx="2.5" ry="1.5" fill="#8aba78" opacity="0.6"/>
+          <ellipse cx="526" cy="357" rx="2.5" ry="1.5" fill="#8aba78" opacity="0.6"/>
+
+          <!-- Flag on roof -->
+          <line x1="490" y1="270" x2="490" y2="248" stroke="#b09070" stroke-width="1.5"/>
+          <polygon class="flag flag-flutter" points="490,250 510,255 490,262" fill="#e0a0b0" opacity="0.85"/>
+
+          <!-- Hanging lantern (left side) -->
+          <g class="lantern lantern-sway" transform="translate(400, 360)">
+            <line x1="0" y1="0" x2="0" y2="10" stroke="#c4a880" stroke-width="1"/>
+            <rect x="-5" y="10" width="10" height="12" rx="3" fill="#e8c878" opacity="0.9"/>
+            <rect x="-3" y="12" width="6" height="8" rx="2" fill="#f8e8a0" opacity="0.5"/>
+          </g>
+
+          <!-- Potted plant by door -->
+          <g transform="translate(440, 375)">
+            <rect x="-4" y="5" width="8" height="10" rx="1" fill="#c4a880"/>
+            <ellipse cx="0" cy="4" rx="5" ry="4" fill="#8aba78" opacity="0.7"/>
+            <ellipse cx="-2" cy="2" rx="3" ry="3" fill="#a0cc8c" opacity="0.6"/>
+          </g>
+        </g>
+
+        <!-- ======= LAYER 9: Lantern glow (night mode) ======= -->
+        <g id="lantern-glow-group" class="build-group">
+          <!-- Window glow -->
+          <circle cx="520" cy="345" r="25" fill="url(#lanternGlow)" opacity="0.7"/>
+          <!-- Door glow -->
+          <ellipse cx="460" cy="365" rx="20" ry="25" fill="url(#lanternGlow)" opacity="0.5"/>
+          <!-- Hanging lantern glow -->
+          <circle cx="400" cy="376" r="18" fill="url(#lanternGlow)" opacity="0.6"/>
+          <!-- Ambient treehouse glow -->
+          <ellipse cx="490" cy="360" rx="100" ry="60" fill="rgba(248,210,100,0.06)"/>
+        </g>
+
+        <!-- ======= LAYER 10: Cute Curly Girl sitting at the base ======= -->
+        <g id="girl-group" class="build-group">
+          <!-- Curly hair back layer -->
+          <circle cx="445" cy="600" r="10" fill="#4a3c2e" filter="url(#watercolor)"/>
+          <circle cx="455" cy="592" r="10" fill="#4a3c2e" filter="url(#watercolor)"/>
+          <circle cx="465" cy="600" r="10" fill="#4a3c2e" filter="url(#watercolor)"/>
+          <!-- Face/Skin -->
+          <circle cx="455" cy="605" r="10" fill="#f5ede0"/>
+          <!-- Curly hair front layer (fluffy curls!) -->
+          <circle cx="442" cy="605" r="7" fill="#4a3c2e"/>
+          <circle cx="445" cy="596" r="7" fill="#4a3c2e"/>
+          <circle cx="452" cy="590" r="7" fill="#4a3c2e"/>
+          <circle cx="460" cy="592" r="7" fill="#4a3c2e"/>
+          <circle cx="466" cy="598" r="7" fill="#4a3c2e"/>
+          <circle cx="468" cy="606" r="7" fill="#4a3c2e"/>
+          <!-- Face features -->
+          <!-- Eyes (curved lines) -->
+          <path d="M449 605 Q451 607 453 605" stroke="#4a3c2e" stroke-width="1.2" fill="none"/>
+          <path d="M457 605 Q459 607 461 605" stroke="#4a3c2e" stroke-width="1.2" fill="none"/>
+          <!-- Smile -->
+          <path d="M452 610 Q455 613 458 610" stroke="#d49888" stroke-width="1.2" fill="none"/>
+          <!-- Cheeks -->
+          <circle cx="448" cy="607" r="1.5" fill="#e8a0b0" opacity="0.6"/>
+          <circle cx="462" cy="607" r="1.5" fill="#e8a0b0" opacity="0.6"/>
+          <!-- Sweater -->
+          <path d="M445 615 L465 615 L468 630 L442 630 Z" fill="#faf5ee" filter="url(#watercolor)"/>
+          <!-- Skirt -->
+          <path d="M442 630 Q455 625 468 630 L472 645 Q455 648 438 645 Z" fill="#e8a0b0" filter="url(#watercolor)"/>
+          <!-- Legs sitting -->
+          <path d="M445 645 Q435 648 438 652 Q445 655 448 645" fill="#f5ede0"/>
+          <path d="M465 645 Q475 648 472 652 Q465 655 462 645" fill="#f5ede0"/>
+          <!-- Arms hugging knees -->
+          <path d="M443 618 Q436 630 445 638" stroke="#faf5ee" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          <path d="M467 618 Q474 630 465 638" stroke="#faf5ee" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        </g>
+
+        <!-- ======= LAYER 11: Foreground Ground ======= -->
+        <path d="M0 600 Q100 580 250 595 Q400 570 500 585 Q650 570 800 590 Q900 575 1000 595 L1000 700 L0 700Z" fill="url(#groundGrad)" filter="url(#watercolor)"/>
+
+        <!-- Small foreground plants -->
+        <g opacity="0.6">
+          <ellipse cx="100" cy="630" rx="15" ry="8" fill="#a0cc8c" filter="url(#watercolor)"/>
+          <ellipse cx="250" cy="625" rx="12" ry="7" fill="#8aba78" filter="url(#watercolor)"/>
+          <ellipse cx="700" cy="620" rx="14" ry="8" fill="#a0cc8c" filter="url(#watercolor)"/>
+          <ellipse cx="850" cy="635" rx="10" ry="6" fill="#8aba78" filter="url(#watercolor)"/>
+          <!-- Tiny flowers -->
+          <circle cx="140" cy="622" r="2.5" fill="#e8a0b0" opacity="0.6"/>
+          <circle cx="760" cy="615" r="2" fill="#c0a8d8" opacity="0.5"/>
+          <circle cx="300" cy="620" r="2" fill="#f0c898" opacity="0.5"/>
+        </g>
+
+        <!-- Foreground grass blades -->
+        <g opacity="0.35" stroke="#78a868" stroke-width="1.5" fill="none" stroke-linecap="round">
+          <path d="M50 650 Q48 635 52 620"/>
+          <path d="M55 650 Q58 630 54 615"/>
+          <path d="M170 640 Q168 625 172 612"/>
+          <path d="M640 640 Q638 628 644 615"/>
+          <path d="M645 640 Q650 625 646 612"/>
+          <path d="M920 648 Q918 635 922 620"/>
+        </g>
+
+      </svg>
+    </div>
+
+    <!-- Screen 1: Title Screen -->
+    <div class="screen active" id="screen-title">
+      <div class="game-card">
+        <span class="title-badge">A Cozy Building Adventure</span>
+        <h1 class="title-main">Tree House <em>Dream</em></h1>
+        <p class="title-sub">Step into a quiet watercolor meadow. Choose a tree, collect wood and ropes, solve logic puzzles at each building stage, and help build a cozy treehouse from scratch.</p>
+        <button class="btn btn-primary" id="start-btn">Start Dreaming ✨</button>
+      </div>
+    </div>
+
+    <!-- Screen 2: Tree Selection -->
+    <div class="screen" id="screen-tree-select">
+      <div class="screen-overlay"></div>
+      <div class="game-card">
+        <h2 class="choose-title">Select Your Tree</h2>
+        <p class="choose-sub">Every treehouse requires a perfect, sturdy companion. Choose yours:</p>
+        <div class="tree-options">
+          <div class="tree-option selected" data-tree="oak">
+            <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+              <ellipse cx="50" cy="45" rx="30" ry="22" fill="#8aba78" filter="url(#watercolor)"/>
+              <rect x="47" y="65" width="6" height="20" fill="#b09878"/>
+            </svg>
+            <div class="tree-name">Old Oak</div>
+            <div class="tree-desc">Strong and warm</div>
+          </div>
+          <div class="tree-option" data-tree="cherry">
+            <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+              <ellipse cx="50" cy="45" rx="30" ry="22" fill="#e8a0b0" filter="url(#watercolor)"/>
+              <rect x="47" y="65" width="6" height="20" fill="#b09878"/>
+            </svg>
+            <div class="tree-name">Cherry Blossom</div>
+            <div class="tree-desc">Soft and romantic</div>
+          </div>
+          <div class="tree-option" data-tree="willow">
+            <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+              <ellipse cx="50" cy="45" rx="30" ry="22" fill="#78b8a8" filter="url(#watercolor)"/>
+              <rect x="47" y="65" width="6" height="20" fill="#b09878"/>
+            </svg>
+            <div class="tree-name">Weeping Willow</div>
+            <div class="tree-desc">Tranquil and gentle</div>
+          </div>
+        </div>
+        <button class="btn btn-primary" id="confirm-tree-btn">Next: Gather Supplies</button>
+      </div>
+    </div>
+
+    <!-- Screen 3: Material Gathering -->
+    <div class="screen" id="screen-materials">
+      <div class="screen-overlay"></div>
+      <div class="game-card">
+        <h2 class="choose-title">Gather Materials</h2>
+        <p class="choose-sub">Click on all 6 items to collect them for construction.</p>
+        <div class="mat-progress">
+          <div class="mat-progress-fill" id="materials-progress-bar"></div>
+        </div>
+        <div class="materials-grid">
+          <div class="material-item" data-item="wood">
+            <span class="mat-icon">🪵</span>
+            <span class="mat-name">Wood Planks</span>
+            <span class="mat-check">✓</span>
+          </div>
+          <div class="material-item" data-item="ropes">
+            <span class="mat-icon">🪢</span>
+            <span class="mat-name">Strong Ropes</span>
+            <span class="mat-check">✓</span>
+          </div>
+          <div class="material-item" data-item="tiles">
+            <span class="mat-icon">🧱</span>
+            <span class="mat-name">Roof Tiles</span>
+            <span class="mat-check">✓</span>
+          </div>
+          <div class="material-item" data-item="tools">
+            <span class="mat-icon">🔨</span>
+            <span class="mat-name">Hammer & Nails</span>
+            <span class="mat-check">✓</span>
+          </div>
+          <div class="material-item" data-item="lanterns">
+            <span class="mat-icon">🏮</span>
+            <span class="mat-name">Lanterns</span>
+            <span class="mat-check">✓</span>
+          </div>
+          <div class="material-item" data-item="decor">
+            <span class="mat-icon">🌸</span>
+            <span class="mat-name">Decorations</span>
+            <span class="mat-check">✓</span>
+          </div>
+        </div>
+        <button class="btn btn-outline" id="materials-next-btn" disabled>Gathering Supplies...</button>
+      </div>
+    </div>
+
+    <!-- Screen 4: Blueprint Map -->
+    <div class="screen" id="screen-blueprint">
+      <div class="screen-overlay"></div>
+      <div class="game-card blueprint-card">
+        <h2 class="choose-title">Building Map</h2>
+        <p class="choose-sub">Our roadmap. Work through 5 building stages by solving puzzles to build the tree house.</p>
+        
+        <svg class="blueprint-svg" viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg">
+          <rect width="200" height="150" fill="#f0edf5" rx="12" stroke="rgba(180,160,140,0.15)"/>
+          <line x1="20" y1="0" x2="20" y2="150" stroke="rgba(184,160,208,0.1)"/>
+          <line x1="40" y1="0" x2="40" y2="150" stroke="rgba(184,160,208,0.1)"/>
+          <line x1="60" y1="0" x2="60" y2="150" stroke="rgba(184,160,208,0.1)"/>
+          <line x1="80" y1="0" x2="80" y2="150" stroke="rgba(184,160,208,0.1)"/>
+          <line x1="100" y1="0" x2="100" y2="150" stroke="rgba(184,160,208,0.1)"/>
+          <line x1="120" y1="0" x2="120" y2="150" stroke="rgba(184,160,208,0.1)"/>
+          <line x1="140" y1="0" x2="140" y2="150" stroke="rgba(184,160,208,0.1)"/>
+          <line x1="160" y1="0" x2="160" y2="150" stroke="rgba(184,160,208,0.1)"/>
+          <line x1="180" y1="0" x2="180" y2="150" stroke="rgba(184,160,208,0.1)"/>
+          
+          <line x1="0" y1="20" x2="200" y2="20" stroke="rgba(184,160,208,0.1)"/>
+          <line x1="0" y1="40" x2="200" y2="40" stroke="rgba(184,160,208,0.1)"/>
+          <line x1="0" y1="60" x2="200" y2="60" stroke="rgba(184,160,208,0.1)"/>
+          <line x1="0" y1="80" x2="200" y2="80" stroke="rgba(184,160,208,0.1)"/>
+          <line x1="0" y1="100" x2="200" y2="100" stroke="rgba(184,160,208,0.1)"/>
+          <line x1="0" y1="120" x2="200" y2="120" stroke="rgba(184,160,208,0.1)"/>
+          
+          <!-- Tree outline -->
+          <path d="M95 130 Q94 100 96 80 Q98 70 102 70 Q105 70 106 80 Q106 100 105 130" stroke="rgba(74,60,46,0.3)" stroke-dasharray="2,2" fill="none"/>
+          <ellipse cx="100" cy="55" rx="30" ry="20" stroke="rgba(74,60,46,0.3)" stroke-dasharray="2,2" fill="none"/>
+          <!-- Platform outline -->
+          <line x1="75" y1="88" x2="125" y2="88" stroke="var(--accent2)" stroke-width="2" stroke-linecap="round"/>
+          <!-- House walls outline -->
+          <rect x="80" y="73" width="40" height="15" stroke="var(--accent3)" stroke-dasharray="2,1" fill="none"/>
+          <!-- Roof outline -->
+          <polygon points="100,58 76,73 124,73" stroke="var(--accent)" stroke-dasharray="2,1" fill="none"/>
+        </svg>
+        
+        <div class="blueprint-legend">
+          <div class="legend-item"><span class="legend-dot" style="background:var(--accent2)"></span> 1. Platform</div>
+          <div class="legend-item"><span class="legend-dot" style="background:var(--accent3)"></span> 2. Walls</div>
+          <div class="legend-item"><span class="legend-dot" style="background:var(--accent)"></span> 3. Roof</div>
+          <div class="legend-item"><span class="legend-dot" style="background:var(--gold)"></span> 4. Details</div>
+          <div class="legend-item"><span class="legend-dot" style="background:var(--pink)"></span> 5. Decor</div>
+        </div>
+        <button class="btn btn-primary" id="start-build-btn">Start Building 🛠️</button>
+      </div>
+    </div>
+
+    <!-- Screen 5: Build Screen (Puzzles) -->
+    <div class="screen" id="screen-build">
+      <div class="build-hud">
+        <div class="level-badge" id="level-title-badge">Level 1: Platform</div>
+        <button class="hint-btn" id="hint-btn">💡 Hint</button>
+      </div>
+      <div class="puzzle-card">
+        <h3 class="puzzle-title" id="puzzle-title">Plank Arrangement</h3>
+        <p class="puzzle-desc" id="puzzle-desc">Order the planks by size from shortest to longest to lay down the platform.</p>
+        
+        <!-- Dynamic puzzle workspace -->
+        <div class="puzzle-area" id="puzzle-workspace">
+          <!-- Populated by JavaScript -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Screen 6: Ending Screen -->
+    <div class="screen" id="screen-ending">
+      <div class="ending-scroll-container">
+        <!-- Page 1: Story & Stars -->
+        <div class="ending-page" id="end-page-1">
+          <div class="ending-card story-card">
+            <!-- Close up illustration of the curly hair girl -->
+            <svg class="girl-svg" viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg">
+              <g filter="url(#watercolor)">
+                <circle cx="45" cy="55" r="22" fill="#4a3c2e"/>
+                <circle cx="75" cy="55" r="22" fill="#4a3c2e"/>
+                <circle cx="60" cy="40" r="24" fill="#4a3c2e"/>
+                <rect x="54" y="80" width="12" height="15" fill="#f5ede0"/>
+                <circle cx="60" cy="65" r="20" fill="#f5ede0"/>
+                <circle cx="38" cy="55" r="10" fill="#4a3c2e"/>
+                <circle cx="42" cy="42" r="12" fill="#4a3c2e"/>
+                <circle cx="60" cy="34" r="13" fill="#4a3c2e"/>
+                <circle cx="78" cy="42" r="12" fill="#4a3c2e"/>
+                <circle cx="82" cy="55" r="10" fill="#4a3c2e"/>
+                <circle cx="40" cy="68" r="9" fill="#4a3c2e"/>
+                <circle cx="80" cy="68" r="9" fill="#4a3c2e"/>
+                <path d="M49 65 Q52 68 55 65" stroke="#4a3c2e" stroke-width="1.5" fill="none"/>
+                <path d="M65 65 Q68 68 71 65" stroke="#4a3c2e" stroke-width="1.5" fill="none"/>
+                <path d="M55 74 Q60 78 65 74" stroke="#d49888" stroke-width="1.5" fill="none"/>
+                <circle cx="45" cy="70" r="3" fill="#e8a0b0" opacity="0.6"/>
+                <circle cx="75" cy="70" r="3" fill="#e8a0b0" opacity="0.6"/>
+                <path d="M40 95 Q60 110 80 95 L85 130 L35 130 Z" fill="#e8a0b0"/>
+                <path d="M50 95 Q60 102 70 95" stroke="#faf5ee" stroke-width="2" fill="none"/>
+              </g>
+            </svg>
+            
+            <div class="story-text">
+              <span id="story-typewriter"></span><span class="story-cursor"></span>
+            </div>
+            <div class="total-stars" id="total-stars-count">⭐⭐⭐⭐⭐ Stars Earned</div>
+            <div class="ending-btns">
+              <button class="btn btn-outline btn-small" id="music-toggle-btn">🔊 Mute Music</button>
+            </div>
+            <div class="scroll-prompt" id="scroll-prompt">
+              Scroll Down to Stargaze ↡
+            </div>
+          </div>
+        </div>
+
+        <!-- Page 2: Dream & Stargaze -->
+        <div class="ending-page" id="end-page-2">
+          <div class="ending-card dream-card">
+            <span class="title-badge" style="color: var(--mint);">✦ A Dream Realized ✦</span>
+            <h2 class="title-main" style="font-family: var(--ff-hand); font-size: 2.2rem; margin-bottom: 0.8rem; font-weight: 700;">Every dream deserves a <em>first plank</em>.</h2>
+            <p class="story-text" style="text-align: center; font-size: 1.15rem; line-height: 1.6; margin-bottom: 1.5rem;">
+              This treehouse was built for the dreamer who always looks up. Sit back, watch the stars, and let the melody play. ✦
+            </p>
+            <div class="ending-btns">
+              <button class="btn btn-green" id="restart-game-btn">Dream Again 🌳</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Background Music -->
+    <audio id="bg-music" src="Aa Na Jaana - Mynk.mp3" loop></audio>
+
+    <!-- Level Complete Modal (layered over puzzle screen) -->
+    <div class="level-complete" id="level-complete-modal">
+      <div class="complete-card">
+        <div class="complete-emoji" id="complete-emoji">🎉</div>
+        <h4 class="complete-title" id="complete-title">Platform Laid!</h4>
+        <div class="complete-stars" id="complete-stars">⭐⭐⭐</div>
+        <p class="complete-msg" id="complete-msg">Perfect wood sorting. The platform is secure and level.</p>
+        <button class="btn btn-green" id="next-level-btn">Build Next Section</button>
+      </div>
+    </div>
+
+    <!-- Hint Toast -->
+    <div class="hint-toast" id="hint-toast">
+      Hint text
+    </div>
+
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
